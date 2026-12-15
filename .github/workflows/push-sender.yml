@@ -29,6 +29,7 @@ jobs:
         with:
           workload_identity_provider: projects/905219493839/locations/global/workloadIdentityPools/github/providers/github-oidc
           service_account: push-sender@project-96870c72-0f46-47e8-855.iam.gserviceaccount.com
+          token_format: access_token
       - name: install web-push
         run: npm i web-push@3 --no-audit --no-fund
       - name: send
