@@ -128,7 +128,11 @@ async function deleteSubscription(id) {
       url: '/#/bugs', tag: 'ep-selftest',
     };
     let ok = 0;
-    for (const s of subs) { const r = await deliver(s, payload); if (r.ok) ok++; }
+    for (const s of subs) {
+      const r = await deliver(s, payload);
+      if (r.ok) ok++;
+      else if (r.gone) await deleteSubscription(s.id);   // 410/404: the browser dropped it, stop pushing to a dead endpoint
+    }
     console.log(`self test: ${ok}/${subs.length} accepted`);
     if (!ok) process.exit(1);
     return;
