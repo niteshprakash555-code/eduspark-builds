@@ -4,8 +4,9 @@
 # panel's own Web Push subscription was created with.
 name: push-sender
 on:
-  schedule:
-    - cron: '*/5 * * * *'
+  # The 5-minute cron is off: GitHub never started it (six minutes past its first slot, still no run), and a sender
+  # that fires when it feels like it is worse than none. The scheduled send now runs from the operator's own schedule
+  # against the same watermark document. This workflow stays for a manual run: Actions, push-sender, Run workflow.
   workflow_dispatch:
     inputs:
       self_test:
