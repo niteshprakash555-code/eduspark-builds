@@ -145,7 +145,8 @@ async function deleteSubscription(id) {
   for (const r of fresh) {
     const body = [r.title, r.text].filter(Boolean).join(' - ').slice(0, 140) || 'A student sent a report.';
     const payload = { title: `New bug report ${r.ticket}`, body, url: '/#/bugs', tag: `ep-${r.n}` };
-    console.log(`report ${r.ticket}: ${body}`);
+    // Public repo: the Actions log is world-readable, so the report's own words never go into it.
+    console.log(`report ${r.ticket}: sending (${body.length} chars)`);
     for (const s of subs) {
       const res = await deliver(s, payload);
       if (res.ok) sent++; else { failed++; if (res.gone) await deleteSubscription(s.id); }
