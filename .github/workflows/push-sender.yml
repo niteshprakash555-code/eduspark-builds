@@ -1,0 +1,41 @@
+# Eduspark bug-report push sender.
+# Free on a public repo. No key file and nothing of the owner's is stored here: Google access comes from
+# Workload Identity Federation pinned to this repository, and the only secret is the VAPID key pair that the
+# panel's own Web Push subscription was created with.
+name: push-sender
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      self_test:
+        description: 'Send one test notification instead of a report digest'
+        type: boolean
+        default: false
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: push-sender
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/905219493839/locations/global/workloadIdentityPools/github/providers/github-oidc
+          service_account: push-sender@project-96870c72-0f46-47e8-855.iam.gserviceaccount.com
+      - name: install web-push
+        run: npm i web-push@3 --no-audit --no-fund
+      - name: send
+        env:
+          GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: mailto:niteshprakash555@gmail.com
+          SELF_TEST: ${{ github.event.inputs.self_test }}
+        run: node scripts/push-sender.js
